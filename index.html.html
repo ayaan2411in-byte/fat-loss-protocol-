@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fat Loss Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050505;
+    --bg-grid: #151515;
+    --panel: #0E0E0E;
+    --panel-edge: #2A2A2A;
+    --blue: #C3C7CF;
+    --blue-dim: #80858F;
+    --cyan: #F4F5F7;
+    --text: #E6E8EB;
+    --text-dim: #80858F;
+    --text-faint: #4A4E55;
+    --glow: rgba(215, 219, 226, 0.22);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 50% 0%, #1C1C1C 0%, var(--bg) 55%),
+      var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: flex;
+    justify-content: center;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 460px;
+    padding: 26px 18px 56px;
+    position: relative;
+  }
+
+  .page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 34px 34px;
+    opacity: 0.35;
+    mask-image: radial-gradient(ellipse at 50% 20%, black 0%, transparent 70%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    color: var(--blue-dim);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-weight: 700;
+    font-size: 1.9rem;
+    letter-spacing: 0.03em;
+    margin: 0 0 8px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #9A9FA8 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .date-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .status {
+    background: linear-gradient(180deg, var(--panel) 0%, #080808 100%);
+    border: 1px solid var(--panel-edge);
+    border-radius: 10px;
+    padding: 16px 16px 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 0 24px -8px var(--glow), inset 0 1px 0 rgba(255,255,255,0.03);
+  }
+
+  .status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+
+  .status-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+  }
+
+  .status-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .bar-track {
+    display: flex;
+    gap: 3px;
+    height: 10px;
+  }
+
+  .seg {
+    flex: 1;
+    background: #1C1C1C;
+    border-radius: 2px;
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .seg.on {
+    background: var(--blue);
+    box-shadow: 0 0 8px 0 var(--glow);
+  }
+
+  .reset-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--panel-edge);
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .reset-btn:active { border-color: var(--blue-dim); color: var(--blue); }
+
+  section {
+    background: linear-gradient(180deg, var(--panel) 0%, #080808 100%);
+    border: 1px solid var(--panel-edge);
+    border-radius: 10px;
+    padding: 14px 16px 6px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  section::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--blue), transparent 90%);
+    opacity: 0.6;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .sec-mod {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: var(--blue-dim);
+  }
+
+  .sec-title {
+    font-weight: 600;
+    font-size: 0.98rem;
+    letter-spacing: 0.01em;
+  }
+
+  .sec-note {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .macros {
+    display: flex;
+    gap: 6px;
+    margin: 2px 0 8px;
+    flex-wrap: wrap;
+  }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--panel-edge);
+    background: rgba(205,209,216,0.05);
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+  .chip b { font-weight: 600; margin-right: 2px; }
+  .chip.k b { color: var(--cyan); }
+  .chip.p b { color: var(--blue); }
+  .chip.c b { color: var(--text); }
+  .chip.f b { color: var(--text); }
+
+  .totals {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--panel-edge);
+  }
+  .tot { text-align: center; }
+  .tot .v {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .tot .l {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 10px 2px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+    user-select: none;
+  }
+  .item:first-of-type { border-top: none; }
+
+  .hex {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    position: relative;
+  }
+
+  .hex svg { width: 20px; height: 20px; display: block; }
+
+  .hex .outline {
+    fill: rgba(205,209,216,0.04);
+    stroke: var(--text-faint);
+    stroke-width: 1.4;
+    transition: stroke 0.25s ease, fill 0.25s ease;
+  }
+
+  .hex .check {
+    fill: none;
+    stroke: var(--cyan);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    transition: stroke-dashoffset 0.25s ease;
+  }
+
+  .item.done .outline {
+    stroke: var(--blue);
+    fill: rgba(205,209,216,0.14);
+  }
+  .item.done .check { stroke-dashoffset: 0; }
+
+  .item-label {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  .item.done .item-label {
+    color: var(--text-dim);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-faint);
+  }
+
+  footer {
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-faint);
+    margin-top: 18px;
+    letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">DAILY PROTOCOL</div>
+    <h1>FAT LOSS / RECOMP</h1>
+    <div class="date-line" id="dateLine"></div>
+  </header>
+
+  <div class="status">
+    <div class="status-top">
+      <span class="status-label">COMPLETION</span>
+      <span class="status-value" id="progressCount">0 / 12</span>
+    </div>
+    <div class="bar-track" id="barTrack"></div>
+    <div class="totals" id="totals"></div>
+    <div class="reset-row">
+      <button class="reset-btn" id="resetBtn">RESET DAY</button>
+    </div>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer>AUTO-RESETS AT 00:00 &middot; STORED ON DEVICE</footer>
+</div>
+
+<script>
+  const DATA = [
+    { mod: "MODULE 01", title: "Breakfast", note: "", kcal: 145, p: 13, c: 1, f: 10, items: [
+      "2 whole eggs",
+      "Black coffee"
+    ]},
+    { mod: "MODULE 02", title: "Lunch", note: "", kcal: 565, p: 70, c: 46, f: 9, items: [
+      "200g grilled chicken breast",
+      "150g cooked pasta"
+    ]},
+    { mod: "MODULE 03", title: "Pre-Workout", note: "1–1.5 HRS BEFORE GYM", kcal: 225, p: 21, c: 34, f: 1, items: [
+      "1 banana",
+      "200g nonfat Greek yogurt",
+      "Espresso or black coffee"
+    ]},
+    { mod: "MODULE 04", title: "Post-Workout", note: "", kcal: 250, p: 6, c: 51, f: 3, items: [
+      "1/2 cup oats (~45g dry) with 1 chopped apple or orange (~150g)"
+    ]},
+    { mod: "MODULE 05", title: "Dinner", note: "", kcal: 650, p: 71, c: 62, f: 12, items: [
+      "200g grilled chicken breast",
+      "250g roasted potatoes",
+      "Steamed broccoli and mixed vegetables"
+    ]},
+    { mod: "MODULE 06", title: "Before Bed", note: "1 HR BEFORE SLEEP", kcal: 130, p: 25, c: 3, f: 2, items: [
+      "1 scoop whey protein + 500ml water"
+    ]}
+  ];
+
+  const TOTAL = DATA.reduce((sum, s) => sum + s.items.length, 0);
+
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `fatlossdiet-${y}-${m}-${day}`;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(todayKey());
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(todayKey(), JSON.stringify(state));
+    } catch (e) {
+      console.error('Could not save checklist state', e);
+    }
+  }
+
+  let state = loadState();
+
+  const sectionsEl = document.getElementById('sections');
+  const dateLine = document.getElementById('dateLine');
+  const progressCount = document.getElementById('progressCount');
+  const barTrack = document.getElementById('barTrack');
+
+  dateLine.textContent = new Date().toLocaleDateString(undefined, {
+    weekday: 'long', month: 'long', day: 'numeric'
+  }).toUpperCase();
+
+  for (let i = 0; i < TOTAL; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.dataset.idx = i;
+    barTrack.appendChild(seg);
+  }
+
+  const sum = k => DATA.reduce((a, d) => a + d[k], 0);
+  document.getElementById('totals').innerHTML =
+    `<div class="tot"><div class="v">${sum('kcal')}</div><div class="l">KCAL</div></div>` +
+    `<div class="tot"><div class="v">${sum('p')}g</div><div class="l">PROTEIN</div></div>` +
+    `<div class="tot"><div class="v">${sum('c')}g</div><div class="l">CARBS</div></div>` +
+    `<div class="tot"><div class="v">${sum('f')}g</div><div class="l">FAT</div></div>`;
+
+  const HEX_POINTS = "10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5";
+
+  function render() {
+    sectionsEl.innerHTML = '';
+    DATA.forEach((sec, sIdx) => {
+      const section = document.createElement('section');
+
+      const head = document.createElement('div');
+      head.className = 'sec-head';
+      head.innerHTML = `<span class="sec-mod">${sec.mod}</span><span class="sec-title">${sec.title}</span>${sec.note ? `<span class="sec-note">${sec.note}</span>` : ''}`;
+      section.appendChild(head);
+
+      const macros = document.createElement('div');
+      macros.className = 'macros';
+      macros.innerHTML = `<span class="chip k"><b>${sec.kcal}</b>KCAL</span><span class="chip p"><b>${sec.p}g</b>PROTEIN</span><span class="chip c"><b>${sec.c}g</b>CARBS</span><span class="chip f"><b>${sec.f}g</b>FAT</span>`;
+      section.appendChild(macros);
+
+      sec.items.forEach((label, iIdx) => {
+        const id = `${sIdx}-${iIdx}`;
+        const item = document.createElement('div');
+        item.className = 'item' + (state[id] ? ' done' : '');
+        item.dataset.id = id;
+        item.innerHTML = `
+          <span class="hex">
+            <svg viewBox="0 0 20 20">
+              <polygon class="outline" points="${HEX_POINTS}"></polygon>
+              <path class="check" d="M5.5 10.5 L8.5 13.5 L14.5 6.5"></path>
+            </svg>
+          </span>
+          <span class="item-label">${label}</span>
+        `;
+        item.addEventListener('click', () => toggle(id));
+        section.appendChild(item);
+      });
+
+      sectionsEl.appendChild(section);
+    });
+    updateProgress();
+  }
+
+  function toggle(id) {
+    state[id] = !state[id];
+    saveState(state);
+    const item = sectionsEl.querySelector(`[data-id="${id}"]`);
+    item.classList.toggle('done', !!state[id]);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const doneCount = Object.values(state).filter(Boolean).length;
+    progressCount.textContent = `${doneCount} / ${TOTAL}`;
+    const segs = barTrack.querySelectorAll('.seg');
+    segs.forEach((seg, i) => {
+      seg.classList.toggle('on', i < doneCount);
+    });
+  }
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    state = {};
+    saveState(state);
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
